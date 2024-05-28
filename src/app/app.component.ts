@@ -8,6 +8,9 @@ import { MatTableModule } from '@angular/material/table';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { CommonModule } from '@angular/common';
 import { SiloHistoryComponent } from './silo-history.component';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faLock, faUnlock } from '@fortawesome/free-solid-svg-icons';
 
 interface Silo {
   id?: number;
@@ -44,6 +47,7 @@ interface Hole {
     MatButtonModule,
     MatTableModule,
     MatExpansionModule,
+    FontAwesomeModule,
     SiloHistoryComponent
   ]
 })
@@ -57,7 +61,9 @@ export class AppComponent implements OnInit {
   limit: number = 10;
   loading: boolean = false;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, library: FaIconLibrary) {
+    library.addIcons(faLock, faUnlock);
+  }
 
   ngOnInit() {
     this.getSilos();
