@@ -1,0 +1,54 @@
+<div style="margin: 20px;">
+  <h1>Silo Management</h1>
+  <form (ngSubmit)="addSilo()">
+    <mat-form-field appearance="fill">
+      <mat-label>Name</mat-label>
+      <input matInput [(ngModel)]="silo.name" name="name" autocomplete="off">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Kapazität</mat-label>
+      <input matInput type="number" [(ngModel)]="silo.capacity" name="capacity" autocomplete="off">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Kubikmeter</mat-label>
+      <input matInput type="number" [(ngModel)]="silo.cubic_meters" name="cubic_meters" autocomplete="off">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Anzahl der Löcher</mat-label>
+      <input matInput type="number" [(ngModel)]="numberOfHoles" name="numberOfHoles" autocomplete="off">
+    </mat-form-field>
+    <button mat-raised-button color="primary" type="submit">Silo hinzufügen</button>
+  </form>
+
+  <h2>Liste der Silos</h2>
+  <div *ngIf="silos.length > 0" style="height: 500px; overflow: auto;" (scroll)="onScroll($event)">
+    <mat-accordion>
+      <mat-expansion-panel *ngFor="let silo of silos">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            {{silo.name}} (Kapazität: {{silo.capacity}}, Kubikmeter: {{silo.cubic_meters}}, Durchschnitt Entfernung: {{silo.avgDistance | number:'1.1-2'}}, Platz vorhanden: {{silo.spaceAvailable | number:'1.1-2'}}, Zucker vorhanden: {{silo.sugarAvailable | number:'1.1-2'}})
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="holes-container">
+          <table mat-table [dataSource]="silo.holes" class="mat-elevation-z8">
+            <ng-container matColumnDef="holeName">
+              <th mat-header-cell *matHeaderCellDef> Loch Name </th>
+              <td mat-cell *matCellDef="let hole" [ngClass]="{'max-distance': hole.max, 'min-distance': hole.min}"> {{hole.name}} </td>
+            </ng-container>
+            <ng-container matColumnDef="distance">
+              <th mat-header-cell *matHeaderCellDef> Entfernung </th>
+              <td mat-cell *matCellDef="let hole">
+                <input matInput type="number" [(ngModel)]="hole.distance" name="distance{{hole.name}}" autocomplete="off">
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="holeColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: holeColumns;"></tr>
+          </table>
+          <button mat-raised-button color="primary" (click)="saveHoles(silo)">Löcher speichern</button>
+          <button mat-raised-button color="warn" (click)="deleteSilo(silo.id)">Silo löschen</button>
+          <app-silo-history [siloId]="silo.id"></app-silo-history>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>
