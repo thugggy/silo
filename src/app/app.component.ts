@@ -177,6 +177,7 @@ export class AppComponent implements OnInit {
     });
   }
 
+
   onScroll(event: any) {
     const element = event.target;
     if (element.scrollHeight - element.scrollTop === element.clientHeight) {
