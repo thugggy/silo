@@ -14,3 +14,8 @@ th.mat-header-cell, td.mat-cell {
 .min-distance {
   background-color: lightcoral;
 }
+
+.locked-hole {
+  background-color: #f5f5f5;
+  pointer-events: none;
+}

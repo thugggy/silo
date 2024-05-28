@@ -26,6 +26,9 @@ interface Hole {
   distance: number;
   max?: boolean;
   min?: boolean;
+  locked?: boolean;
+  info?: string;
+  silo_id?: number;
 }
 
 @Component({
@@ -48,13 +51,11 @@ export class AppComponent implements OnInit {
   title = 'silomanagement';
   silo: Silo = { name: '', capacity: 0, cubic_meters: 0, holes: [] };
   silos: Silo[] = [];
-  displayedColumns: string[] = ['name', 'capacity', 'cubic_meters', 'holes'];
-  holeColumns: string[] = ['holeName', 'distance'];
+  holeColumns: string[] = ['holeName', 'distance', 'info', 'actions'];
   numberOfHoles: number = 0;
   page: number = 1;
   limit: number = 10;
   loading: boolean = false;
-  selectedSiloId: number = 0;
 
   constructor(private http: HttpClient) {}
 
@@ -70,7 +71,8 @@ export class AppComponent implements OnInit {
 
     this.silo.holes = [];
     for (let i = 1; i <= this.numberOfHoles; i++) {
-      this.silo.holes.push({ name: `Loch ${i}`, distance: 0 });
+      const holeName = i <= 3 ? `Loch A${i}` : `Loch I${i - 3}`;
+      this.silo.holes.push({ name: holeName, distance: 0, locked: false, info: '' });
     }
 
     this.http.post<Silo>('http://localhost:3000/silos', this.silo)
@@ -84,6 +86,35 @@ export class AppComponent implements OnInit {
       });
   }
 
+  toggleLockHole(hole: Hole) {
+    hole.locked = !hole.locked;
+    this.saveHole(hole);
+  }
+
+  saveHole(hole: Hole) {
+    if (hole.id && hole.silo_id) {
+      this.http.put(`http://localhost:3000/silos/${hole.silo_id}/holes/${hole.id}/lock`, { locked: hole.locked, info: hole.info })
+        .subscribe(response => {
+          console.log('Hole lock status and info updated', response);
+        }, error => {
+          console.error('Error updating hole lock status and info:', error);
+        });
+    } else {
+      console.error('Hole ID or Silo ID is missing');
+    }
+  }
+
+  saveHoles(silo: Silo) {
+    console.log('Saving holes:', silo.holes); // Debug-Ausgabe
+    this.http.put(`http://localhost:3000/silos/${silo.id}/holes`, { holes: silo.holes })
+      .subscribe(response => {
+        console.log('Holes saved and history recorded', response);
+        this.calculateStatistics(silo);
+      }, error => {
+        console.error('Error saving holes:', error);
+      });
+  }
+
   getSilos() {
     if (this.loading) {
       return;
@@ -93,7 +124,14 @@ export class AppComponent implements OnInit {
     this.http.get<Silo[]>(`http://localhost:3000/silos?page=${this.page}&limit=${this.limit}`)
       .subscribe(data => {
         this.silos = [...this.silos, ...data];
-        this.silos.forEach(silo => this.calculateStatistics(silo));
+        this.silos.forEach(silo => {
+          if (silo.holes) {
+            silo.holes.forEach(hole => {
+              hole.silo_id = silo.id;
+            });
+          }
+          this.calculateStatistics(silo);
+        });
         console.log(this.silos);
         this.loading = false;
       }, error => {
@@ -109,16 +147,6 @@ export class AppComponent implements OnInit {
         this.silos = this.silos.filter(s => s.id !== id);
       }, error => {
         console.error('Error deleting silo:', error);
-      });
-  }
-
-  saveHoles(silo: Silo) {
-    this.http.put(`http://localhost:3000/silos/${silo.id}/holes`, { holes: silo.holes })
-      .subscribe(response => {
-        console.log('Holes saved and history recorded', response);
-        this.calculateStatistics(silo);
-      }, error => {
-        console.error('Error saving holes:', error);
       });
   }
 
@@ -150,9 +178,5 @@ export class AppComponent implements OnInit {
       this.page++;
       this.getSilos();
     }
-  }
-
-  selectSilo(id: number) {
-    this.selectedSiloId = id;
   }
 }
