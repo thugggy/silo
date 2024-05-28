@@ -19,3 +19,7 @@ th.mat-header-cell, td.mat-cell {
   background-color: #f5f5f5;
   pointer-events: none;
 }
+
+.lock-icon {
+  font-size: 1.5em; /* Sie können den Wert ändern, um die gewünschte Größe zu erreichen */
+}

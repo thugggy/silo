@@ -8,8 +8,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { CommonModule } from '@angular/common';
 import { SiloHistoryComponent } from './silo-history.component';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faLock, faUnlock } from '@fortawesome/free-solid-svg-icons';
 
 interface Silo {
@@ -77,7 +76,7 @@ export class AppComponent implements OnInit {
 
     this.silo.holes = [];
     for (let i = 1; i <= this.numberOfHoles; i++) {
-      const holeName = i <= 3 ? `Loch A${i}` : `Loch I${i - 3}`;
+      const holeName = `Loch ${i}`;
       this.silo.holes.push({ name: holeName, distance: 0, locked: false, info: '' });
     }
 
