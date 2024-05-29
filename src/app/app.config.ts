@@ -7,12 +7,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { RouterModule, Routes } from '@angular/router';
-import {OverviewComponent} from "./overview/overview.component";
-import {AppComponent} from "./app.component";
+import { OverviewComponent } from './overview/overview.component';
+import { SiloManagementComponent } from "./silo/silo-management.component";
 
 export const routes: Routes = [
-  { path: '', component: AppComponent },
-  { path: 'overview', component: OverviewComponent }
+  { path: '', redirectTo: 'overview', pathMatch: 'full' },
+  { path: 'overview', component: OverviewComponent },
+  { path: 'silo-management', component: SiloManagementComponent },
+  { path: '**', redirectTo: 'overview' } // Catch-all redirect to 'overview'
 ];
 
 export const appConfig: ApplicationConfig = {

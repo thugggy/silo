@@ -1,9 +1,20 @@
 <div style="margin: 20px;">
-  <h1>Silomanagement</h1>
+  <h1 style="display: flex; align-items: center;">
+    <img src="assets/images/sudzucker_icon.png" alt="Südzucker Icon" style="width: 70px; height: auto; margin-right: 10px;">
+    Silomanagement
+  </h1>
   <nav>
-    <ul>
-      <li><a routerLink="/overview" routerLinkActive="active" ariaCurrentWhenActive="page">Übersicht</a></li>
-      <li><a routerLink="/silo-management" routerLinkActive="active" ariaCurrentWhenActive="page">Silomanagement</a></li>
+    <ul style="list-style-type: none; padding: 0;">
+      <li style="display: inline; margin-right: 10px;">
+        <a routerLink="/overview" routerLinkActive="active" ariaCurrentWhenActive="page" style="text-decoration: none;">
+          <button style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Übersicht</button>
+        </a>
+      </li>
+      <li style="display: inline; margin-right: 10px;">
+        <a routerLink="/silo-management" routerLinkActive="active" ariaCurrentWhenActive="page" style="text-decoration: none;">
+          <button style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Silomanagement</button>
+        </a>
+      </li>
     </ul>
   </nav>
   <router-outlet></router-outlet>

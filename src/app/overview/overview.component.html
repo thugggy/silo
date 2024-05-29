@@ -30,3 +30,14 @@
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
   </table>
 </div>
+
+<div style="margin: 20px;">
+  <h1>Füllstand Übersicht</h1>
+  <div style="width: 80%; margin: auto;">
+    <canvas *ngIf="isBrowser" baseChart
+            [data]="barChartData"
+            [options]="barChartOptions"
+            [type]="barChartType">
+    </canvas>
+  </div>
+</div>

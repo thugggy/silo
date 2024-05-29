@@ -32,6 +32,7 @@ import { SiloService, Silo, Hole } from '../services/silo.services';
 export class SiloManagementComponent implements OnInit {
   silo: Silo = { name: '', capacity: 0, cubic_meters: 0, holes: [] };
   silos: Silo[] = [];
+  totalSilos: number = 0;
   holeColumns: string[] = ['holeName', 'distance', 'info', 'actions'];
   numberOfHoles: number = 0;
   page: number = 1;
@@ -64,26 +65,26 @@ export class SiloManagementComponent implements OnInit {
         this.silos.push(response);
         this.silo = { name: '', capacity: 0, cubic_meters: 0, holes: [] };
         this.numberOfHoles = 0;
+        this.getSilos(); // Refresh the list after adding a silo
       }, error => {
         console.error('Error adding silo:', error);
       });
   }
 
   toggleLockHole(hole: Hole) {
+    console.log('Toggling lock status for hole:', hole);
     hole.locked = !hole.locked;
-    this.saveHole(hole);
-  }
 
-  saveHole(hole: Hole) {
+    // Save the lock status immediately
     if (hole.id && hole.silo_id) {
       this.http.put(`http://localhost:3000/silos/${hole.silo_id}/holes/${hole.id}/lock`, { locked: hole.locked, info: hole.info })
         .subscribe(response => {
-          console.log('Hole lock status and info updated', response);
+          console.log('Hole lock status updated', response);
         }, error => {
-          console.error('Error updating hole lock status and info:', error);
+          console.error('Error updating hole lock status:', error);
         });
     } else {
-      console.error('Hole ID oder Silo ID ist missing');
+      console.error('Hole ID or Silo ID is missing');
     }
   }
 
@@ -119,6 +120,7 @@ export class SiloManagementComponent implements OnInit {
       .subscribe(response => {
         console.log('Silo deleted', response);
         this.silos = this.silos.filter(s => s.id !== id);
+        this.getSilos(); // Refresh the list after deleting a silo
       }, error => {
         console.error('Error deleting silo:', error);
       });
@@ -140,7 +142,7 @@ export class SiloManagementComponent implements OnInit {
 
   onScroll(event: any) {
     const element = event.target;
-    if (element.scrollHeight - element.scrollTop === element.clientHeight) {
+    if (element.scrollHeight - element.scrollTop === element.clientHeight && !this.loading && this.silos.length < this.totalSilos) {
       this.page++;
       this.getSilos();
     }
