@@ -10,28 +10,9 @@ import { CommonModule } from '@angular/common';
 import { SiloHistoryComponent } from './silo-history.component';
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faLock, faUnlock } from '@fortawesome/free-solid-svg-icons';
-
-interface Silo {
-  id?: number;
-  name: string;
-  capacity: number;
-  cubic_meters: number;
-  holes?: Hole[];
-  avgDistance?: number;
-  spaceAvailable?: number;
-  sugarAvailable?: number;
-}
-
-interface Hole {
-  id?: number;
-  name: string;
-  distance: number;
-  max?: boolean;
-  min?: boolean;
-  locked?: boolean;
-  info?: string;
-  silo_id?: number;
-}
+import { RouterModule } from '@angular/router';
+import { OverviewComponent } from './overview/overview.component';
+import { SiloService, Silo, Hole} from "./services/silo.services";
 
 @Component({
   selector: 'app-root',
@@ -47,7 +28,9 @@ interface Hole {
     MatTableModule,
     MatExpansionModule,
     FontAwesomeModule,
-    SiloHistoryComponent
+    SiloHistoryComponent,
+    RouterModule,
+    OverviewComponent
   ]
 })
 export class AppComponent implements OnInit {
@@ -60,7 +43,7 @@ export class AppComponent implements OnInit {
   limit: number = 10;
   loading: boolean = false;
 
-  constructor(private http: HttpClient, library: FaIconLibrary) {
+  constructor(private http: HttpClient, library: FaIconLibrary, private siloService: SiloService) {
     library.addIcons(faLock, faUnlock);
   }
 
@@ -126,23 +109,14 @@ export class AppComponent implements OnInit {
     }
 
     this.loading = true;
-    this.http.get<Silo[]>(`http://localhost:3000/silos?page=${this.page}&limit=${this.limit}`)
-      .subscribe(data => {
-        this.silos = [...this.silos, ...data];
-        this.silos.forEach(silo => {
-          if (silo.holes) {
-            silo.holes.forEach(hole => {
-              hole.silo_id = silo.id;
-            });
-          }
-          this.calculateStatistics(silo);
-        });
-        console.log(this.silos);
-        this.loading = false;
-      }, error => {
-        console.error('Error fetching silos:', error);
-        this.loading = false;
-      });
+    this.siloService.getSilos().subscribe(data => {
+      this.silos = data;
+      console.log(this.silos);
+      this.loading = false;
+    }, error => {
+      console.error('Error fetching silos:', error);
+      this.loading = false;
+    });
   }
 
   deleteSilo(id: number) {
@@ -167,16 +141,7 @@ export class AppComponent implements OnInit {
     silo.avgDistance = avg;
     silo.spaceAvailable = silo.cubic_meters * avg;
     silo.sugarAvailable = silo.capacity - silo.spaceAvailable;
-
-    const maxDistance = Math.max(...distances);
-    const minDistance = Math.min(...distances);
-
-    silo.holes.forEach(hole => {
-      hole.max = hole.distance === maxDistance;
-      hole.min = hole.distance === minDistance;
-    });
   }
-
 
   onScroll(event: any) {
     const element = event.target;

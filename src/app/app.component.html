@@ -1,5 +1,12 @@
 <div style="margin: 20px;">
   <h1>Silomanagement</h1>
+  <nav>
+    <ul>
+      <li><a routerLink="/overview" routerLinkActive="active" ariaCurrentWhenActive="page">Overview</a></li>
+    </ul>
+  </nav>
+  <router-outlet></router-outlet>
+
   <form (ngSubmit)="addSilo()">
     <mat-form-field appearance="fill">
       <mat-label>Name</mat-label>
@@ -26,7 +33,7 @@
       <mat-expansion-panel *ngFor="let silo of silos">
         <mat-expansion-panel-header>
           <mat-panel-title>
-            {{silo.name}} (Kapazität: {{silo.capacity}}, Kubikmeter: {{silo.cubic_meters}}, Durchschnitt Entfernung: {{silo.avgDistance | number:'1.1-2'}}, Platz vorhanden: {{silo.spaceAvailable | number:'1.1-2'}}, Zucker vorhanden: {{silo.sugarAvailable | number:'1.1-2'}})
+            {{silo.name}} (Kapazität: {{silo.capacity | number:'1.0-0'}}, Kubikmeter: {{silo.cubic_meters | number:'1.0-0'}}, Durchschnitt Entfernung: {{silo.avgDistance | number:'1.0-0'}}, Platz vorhanden: {{silo.spaceAvailable | number:'1.0-0'}}, Zucker vorhanden: {{silo.sugarAvailable | number:'1.0-0'}})
           </mat-panel-title>
         </mat-expansion-panel-header>
         <div class="holes-container">
