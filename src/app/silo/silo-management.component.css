@@ -1,0 +1,25 @@
+table {
+  width: 100%;
+  margin-top: 20px;
+}
+
+th.mat-header-cell, td.mat-cell {
+  padding: 8px;
+}
+
+.max-distance {
+  background-color: lightgreen;
+}
+
+.min-distance {
+  background-color: lightcoral;
+}
+
+.locked-hole {
+  background-color: #f5f5f5;
+  pointer-events: none;
+}
+
+.lock-icon {
+  font-size: 1.5em; /* Sie können den Wert ändern, um die gewünschte Größe zu erreichen */
+}
